@@ -1,0 +1,22 @@
+/* 全局重置 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Microsoft Yahei", "PingFang SC", "SimHei", sans-serif;
+
+}
+
+/* 浅色模式 */
+:root {
+    --bg-color: #fafafa;
+    --text-color: #333;
+    --card-bg: #fff;
+    --border-color: #eee;
+    --user-bgcolor: #fff;
+    --ai-bgcolor: #fafafa;
+    --input-bgcolor: #ececec;
+
+
+
+}
