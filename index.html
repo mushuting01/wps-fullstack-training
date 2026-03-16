@@ -5,20 +5,64 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>灵犀AI对话助手</title>
-    <link rel="stylesheet" href="./css/index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="./css/index.css">
 </head>
 
 <body>
-    <div class="container">
+
+    <div class="container" id="chatcontainer">
         <!-- 首页欢迎区 -->
         <div class="welcome" id="welcome">
             <!-- 大标题 -->
-            <h1 class="title">嘿，我是灵犀</h1>
+            <div class="title">嘿，我是灵犀</div>
             <!-- 副标题 -->
-            <p class="subtitle">我能帮你什么吗？</p>
+            <div class="subtitle">我能帮你什么吗？</div>
+            <div class="suggestion-card" id="suggestioncard">
+                <!-- 在网页中引入 Font Awesome 图标库来显示卡片里的图标 -->
+                <div class="card" data-prompt="我是一名前端开发初学者，如何提升相关技能？">
+                    <span class="card-icon"><img src="./assets/icons/icon-code.svg" alt="代码图标" width="24"
+                            height="24"></span>
+                    <span class="card-text">我是一名前端开发初学者，如何提升相关技能？</span>
+                </div>
+                <div class="card" data-prompt="有哪些平价又新颖的生日礼物适合送朋友。">
+                    <span class="card-icon"><img src="./assets/icons/icon-lightbulb.svg" alt="灯泡图标" width="24"
+                            height="24"></span>
+                    <span class="card-text">有哪些平价又新颖的生日礼物适合送朋友。</span>
+                </div>
+                <div class="card" data-prompt="准备在家里办一个大型家庭聚会，帮我计划。">
+                    <span class="card-icon"><img src="./assets/icons/icon-eye.svg" alt="眼睛图标" width="24"
+                            height="24"></span>
+                    <span class="card-text">准备在家里办一个大型家庭聚会，帮我计划。</span>
+                </div>
+                <div class="card" data-prompt="带小朋友去野餐，有什么好玩的活动建议吗？">
+                    <span class="card-icon"><img src="./assets/icons/icon-wrench.svg" alt="扳手图标" width="24"
+                            height="24"></span>
+                    <span class="card-text">带小朋友去野餐，有什么好玩的活动建议吗？</span>
+                </div>
+
+
+
+            </div>
+        </div>
+        <!-- 对话消息将动态渲染在此 -->
+        <!-- 一个用于承载聊天消息的容器 -->
+        <div id="messagesArea" class="messages-area hidden"></div>
+    </div>
+    <div class="input-area">
+        <div class="input-wrapper">
+            <div id="imagePreviewContainer" class="preview-box hidden"></div>
+            <div class="row-input">
+                <textarea id="userInput" rows="1" placeholder="给灵犀发送消息... (Enter发送, Shift+Enter换行)"></textarea>
+                <div class="action-btns">
+                    <button id="uploadImageBtn" title="上传图片"><i class="fas fa-image"></i></button>
+                    <button id="sendStopBtn" class="send-btn" title="发送"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
         </div>
     </div>
+    <!-- 隐藏的文件输入框（用于上传图片） -->
+    <input type="file" id="imageUpload" accept="image/*" style="display: none;">
 </body>
 
 </html>

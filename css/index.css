@@ -3,20 +3,307 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: "Microsoft Yahei", "PingFang SC", "SimHei", sans-serif;
+    font-family: "Source Han Serif CN", "思源宋体", "SimSun", "STSong", "宋体", serif;
 
+}
+
+body {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    transition: background-color 0.2s, color 0.2s;
 }
 
 /* 浅色模式 */
 :root {
     --bg-color: #fafafa;
+    --bg-secondary: #ffffff;
     --text-color: #333;
+    --text-secondary: #999;
     --card-bg: #fff;
     --border-color: #eee;
     --user-bgcolor: #fff;
     --ai-bgcolor: #fafafa;
     --input-bgcolor: #ececec;
+    /* 强调色 */
+    --accent: #7c5cf0;
+    --accent-soft: #8b6ef7;
+    /* 卡片阴影（轻微模糊，提升层次感） */
+    --shadow: 0 8px 20px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.03);
+    /* 6. 聊天消息样式 */
+    /* 用户消息气泡背景（紫色） */
+    --message-user-bg: #7c5cf0;
+    /* 用户消息文字色（白色） */
+    --message-user-text: white;
+    /* AI消息气泡背景（纯白） */
+    --message-ai-bg: #ffffff;
+    /* AI消息文字色（深灰） */
+    --message-ai-text: #1e293b;
+    /* 7. 代码块样式 */
+    --code-bg: #0f172a;
+    /* 代码块背景色（深蓝黑） */
+    /* 8. 图标颜色 */
+    --icon-color: #7c5cf0;
+    /* 图标颜色（紫色，和强调色统一） */
+
+}
+
+/* 深色模式 */
+[data-theme="dark"] {
+    --bg-color: #0b0f1a;
+    --bg-secondary: #1e2538;
+    --input-bgcolor: #1e2538;
+    --text-color: #e9edf5;
+    --text-secondary: #9aa4bf;
+    --border-color: #2d374d;
+    --accent: #9f8bf0;
+    --accent-soft: #8f7be0;
+    --card-bg: #1e2538;
+    --shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    --message-user-bg: #6b4fe0;
+    --message-user-text: #ffffff;
+    --message-ai-bg: #2d374d;
+    --message-ai-text: #e9edf5;
+    --code-bg: #0f1420;
+    --icon-color: #b1a0ff;
+}
 
 
+/* 主聊天区域 */
+.container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 24px 0 24px;
+    scroll-behavior: smooth;
+}
 
+/* 首页欢迎区 (与对话互斥) */
+.welcome {
+    max-width: 1000px;
+    margin: 150px auto 0;
+    /* 上下150px，左右自动居中（核心修改） */
+    padding: 0 24px;
+    /* 左右内边距，适配小屏幕 */
+    text-align: left;
+    /* 保持标题、副标题左对齐 */
+}
+
+.title {
+    font-size: 3rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #567ff4, #6f78f5, #8774f5);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 42px;
+
+}
+
+.subtitle {
+    font-size: 1.2rem;
+    color: var(--text-secondary);
+    margin-bottom: 48px;
+
+}
+
+.suggestion-card {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 20px;
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 12px;
+}
+
+.card {
+    background-color: var(--card-bg);
+    border-radius: 24px;
+    padding: 32px 28px;
+    width: 200px;
+    /* 保持你原来的宽度，高度由内容决定，不做任何强制修改 */
+    height: 163px;
+    /* 核心：固定高度，锁定卡片大小 */
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.2s;
+    position: relative;
+    /* 关键：让子元素绝对定位以卡片为基准 */
+    flex-shrink: 0;
+}
+
+.card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.card-icon {
+    font-size: 1.5rem;
+    background: rgba(124, 92, 240, 0.1);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--icon-color);
+    /* 核心：绝对定位到右下角 */
+    position: absolute;
+    bottom: 28px;
+    /* 和卡片 padding 一致，贴边 */
+    right: 28px;
+    /* 和卡片 padding 一致，贴边 */
+}
+
+/* 图标颜色保持不变 */
+.card:nth-child(1) .card-icon {
+    color: #f97316;
+}
+
+.card:nth-child(2) .card-icon {
+    color: #10b981;
+}
+
+.card:nth-child(3) .card-icon {
+    color: #3b82f6;
+}
+
+.card:nth-child(4) .card-icon {
+    color: #ec4899;
+}
+
+.card-text {
+    font-size: 1.2rem;
+    line-height: 1.5;
+    color: var(--text-color);
+    /* 给右下角图标留出空间，避免文字被挡住 */
+    padding-right: 60px;
+}
+
+/* 底部输入区 */
+.input-area {
+    background-color: var(--bg-secondary);
+    border-top: 1px solid var(--border-color);
+    padding: 16px 24px;
+    flex-shrink: 0;
+}
+
+.input-wrapper {
+    max-width: 900px;
+    margin: 0 auto;
+    background-color: var(--input-bgcolor);
+    /* 使用你定义的输入框背景色变量 */
+    border-radius: 32px;
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    padding: 12px 20px;
+}
+
+/* 图片预览区域 */
+.preview-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+    align-items: center;
+}
+
+.preview-box.hidden {
+    display: none;
+}
+
+.preview-img {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid var(--border-color);
+}
+
+.remove-preview {
+    background: rgba(0, 0, 0, 0.3);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 22px;
+    text-align: center;
+    position: absolute;
+    top: -6px;
+    right: -6px;
+}
+
+/* 输入行（文本框 + 按钮） */
+.row-input {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.textarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    resize: none;
+    max-height: 120px;
+    outline: none;
+    font-size: 1rem;
+    color: var(--text-color);
+    font-family: inherit;
+    line-height: 1.5;
+    /* 保持正常行高 */
+    padding: 8px 0;
+    /* 上下内边距使文字视觉居中 */
+    /* 移除默认的 textarea 内边距差异 */
+    margin: 0;
+}
+
+.action-btns {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.action-btns button {
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+}
+
+.action-btns button:hover {
+    color: var(--accent);
+    background-color: var(--border-color);
+}
+
+.send-btn {
+    background-color: var(--accent) !important;
+    color: white !important;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+}
+
+.send-btn:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.stop-btn {
+    background-color: #ef4444 !important;
+    color: white !important;
 }
