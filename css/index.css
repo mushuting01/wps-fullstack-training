@@ -189,18 +189,34 @@ body {
     border-top: 1px solid var(--border-color);
     padding: 16px 24px;
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    /* 垂直布局：输入容器 + 版权文字 */
+    align-items: center;
+    gap: 0;
+}
+
+.input-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    max-width: 900px;
+    width: 100%;
 }
 
 .input-wrapper {
     max-width: 900px;
-    margin: 0 auto;
+    width: calc(100% - 120px);
     background-color: var(--input-bgcolor);
-    /* 使用你定义的输入框背景色变量 */
     border-radius: 32px;
     border: 1px solid var(--border-color);
     display: flex;
-    flex-direction: column;
-    padding: 12px 20px;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 16px;
+    gap: 12px;
 }
 
 /* 图片预览区域 */
@@ -208,8 +224,8 @@ body {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    margin-bottom: 12px;
     align-items: center;
+    position: relative;
 }
 
 .preview-box.hidden {
@@ -217,9 +233,9 @@ body {
 }
 
 .preview-img {
-    width: 60px;
-    height: 60px;
-    border-radius: 12px;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
     object-fit: cover;
     border: 1px solid var(--border-color);
 }
@@ -229,11 +245,11 @@ body {
     color: white;
     border: none;
     border-radius: 50%;
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     cursor: pointer;
     font-size: 12px;
-    line-height: 22px;
+    line-height: 20px;
     text-align: center;
     position: absolute;
     top: -6px;
@@ -243,7 +259,8 @@ body {
 /* 输入行（文本框 + 按钮） */
 .row-input {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
+    flex: 1;
     gap: 12px;
 }
 
@@ -258,26 +275,25 @@ body {
     color: var(--text-color);
     font-family: inherit;
     line-height: 1.5;
-    /* 保持正常行高 */
-    padding: 8px 0;
-    /* 上下内边距使文字视觉居中 */
-    /* 移除默认的 textarea 内边距差异 */
+    padding: 10px 0;
     margin: 0;
+    height: auto;
+    min-height: 40px;
 }
 
 .action-btns {
     display: flex;
-    gap: 8px;
+    gap: 12px;
     align-items: center;
 }
 
 .action-btns button {
     background: transparent;
     border: none;
-    font-size: 1.5rem;
+    font-size: 1.2rem;
     color: var(--text-secondary);
     cursor: pointer;
-    padding: 6px;
+    padding: 8px;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -290,20 +306,101 @@ body {
     background-color: var(--border-color);
 }
 
+/* 发送按钮：紫色圆形纸飞机，默认隐藏 */
 .send-btn {
     background-color: var(--accent) !important;
     color: white !important;
-    width: 42px;
-    height: 42px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
+    font-size: 1.3rem;
 }
 
-.send-btn:disabled {
-    opacity: 0.4;
-    pointer-events: none;
+.send-btn.hidden {
+    display: none !important;
 }
 
 .stop-btn {
     background-color: #ef4444 !important;
     color: white !important;
+}
+
+/* 右侧独立按钮组 */
+.side-buttons {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.icon-btn {
+    background-color: var(--bg-secondary);
+    border: none;
+    font-size: 1.2rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+}
+
+.icon-btn:hover {
+    color: var(--accent);
+    background-color: var(--border-color);
+}
+
+/* 版权文字 */
+.copyright {
+    color: var(--text-secondary);
+    opacity: 0.6;
+    font-size: 0.9rem;
+    text-align: center;
+    margin-top: 12px;
+    width: 100%;
+
+    padding-bottom: 8px;
+    /* 距离页面最底部8px */
+}
+
+/* 聊天消息区基础样式 */
+.messages-area {
+    width: 100%;
+    height: 100%;
+    padding: 16px 0;
+}
+
+/* 隐藏类（通用） */
+.hidden {
+    display: none !important;
+}
+
+/* 优化滚动条样式（可选） */
+.container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.container::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 3px;
+}
+
+.container::-webkit-scrollbar-track {
+    background-color: transparent;
+}
+
+/* 输入框聚焦样式（可选） */
+.textarea:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+/* 图片预览容器位置调整 */
+.preview-box {
+    position: relative;
+    margin-right: 8px;
 }

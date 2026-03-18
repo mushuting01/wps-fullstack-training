@@ -7,6 +7,7 @@
     <title>灵犀AI对话助手</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="./css/index.css">
+
 </head>
 
 <body>
@@ -49,20 +50,38 @@
         <!-- 一个用于承载聊天消息的容器 -->
         <div id="messagesArea" class="messages-area hidden"></div>
     </div>
+
     <div class="input-area">
-        <div class="input-wrapper">
-            <div id="imagePreviewContainer" class="preview-box hidden"></div>
-            <div class="row-input">
-                <textarea id="userInput" rows="1" placeholder="给灵犀发送消息... (Enter发送, Shift+Enter换行)"></textarea>
-                <div class="action-btns">
-                    <button id="uploadImageBtn" title="上传图片"><i class="fas fa-image"></i></button>
-                    <button id="sendStopBtn" class="send-btn" title="发送"><i class="fas fa-paper-plane"></i></button>
+        <!-- 水平容器：输入框 + 右侧按钮 -->
+        <div class="input-container">
+            <div class="input-wrapper">
+                <div id="imagePreviewContainer" class="preview-box hidden"></div>
+                <div class="row-input">
+                    <textarea id="userInput" class="textarea" rows="1" placeholder="有什么问题尽管问我"></textarea>
+                    <div class="action-btns">
+                        <button id="uploadImageBtn" title="上传图片">
+                            <i class="fas fa-paperclip"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
+            <!-- 右侧独立按钮组：始终在输入框右侧 -->
+            <div class="side-buttons">
+                <button id="themeToggleBottom" class="icon-btn" title="切换深色/浅色">
+                    <i class="fas fa-sun"></i>
+                </button>
+                <button id="clearAllBtn" class="icon-btn" title="清除全部对话">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
         </div>
+        <!-- 版权文字：在最下方，不影响任何布局 -->
+        <p class="copyright">内容由 AI 大模型生成，请仔细甄别</p>
     </div>
-    <!-- 隐藏的文件输入框（用于上传图片） -->
+
     <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+    <!-- 3. 引入JS文件 -->
+    <script src="js/index.js"></script>
 </body>
 
 </html>
