@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function saveAliApiKey(key) {
         if (key && key.trim()) {
             localStorage.setItem('LINGXI_API_KEY', key.trim());
-            alert('✅ API Key 保存成功！');
+            alert(' API Key 保存成功！');
         } else {
             localStorage.removeItem('LINGXI_API_KEY');
             alert('API Key 已清空');
@@ -134,7 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div style="padding: 8px 12px; background: #2d2d2d; font-size: 12px; color: #9cdcfe; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #3d3d3d;">
                         <span style="font-family: monospace;">${lang}</span>
                         <button class="copy-btn" data-code="${encodeURIComponent(code)}" style="background: #3d3d3d; border: none; color: #e0e0e0; cursor: pointer; padding: 4px 12px; border-radius: 4px; font-size: 11px; transition: all 0.2s;">
-                            📋 复制
+                             复制
                         </button>
                     </div>
                     <pre style="margin: 0; padding: 16px; overflow-x: auto; background: #1e1e1e; line-height: 1.5;"><code style="font-family: 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 13px; color: #d4d4d4;">${highlightedCode}</code></pre>
@@ -310,7 +310,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (streamingContentNode) {
                 if (fullReply === '') {
-                    streamingContentNode.innerHTML = '⚠️ 未获取到回复，请检查：<br>1. API Key 是否有效<br>2. 账户是否有余额<br>3. 模型权限是否开通';
+                    streamingContentNode.innerHTML = '未获取到回复，请检查：<br>1. API Key 是否有效<br>2. 账户是否有余额<br>3. 模型权限是否开通';
                 } else {
                     streamingContentNode.innerHTML = renderContentWithCodeBlocks(fullReply);
                 }
@@ -320,9 +320,9 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
             console.error('流式请求异常:', error);
             if (streamingContentNode && error.name !== 'AbortError') {
-                streamingContentNode.innerHTML = `❌ 请求失败: ${error.message}<br>请检查网络或API配置`;
+                streamingContentNode.innerHTML = `请求失败: ${error.message}<br>请检查网络或API配置`;
             } else if (streamingContentNode && error.name === 'AbortError') {
-                streamingContentNode.innerHTML = '🛑 已停止生成';
+                streamingContentNode.innerHTML = '🛑已停止生成';
             }
         } finally {
             apiAbortController = null;
@@ -384,7 +384,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sendStopBtn.innerHTML = '<i class="fas fa-stop"></i>';
         isGenerating = true;
 
-        const thinkingNode = addMessage('ai', '🤔 思考中...', false);
+        const thinkingNode = addMessage('ai', '思考中...', false);
         thinkingMessage = thinkingNode;
 
         setTimeout(async () => {
