@@ -4,7 +4,6 @@
     padding: 0;
     box-sizing: border-box;
     font-family: "Source Han Serif CN", "思源宋体", "SimSun", "STSong", "宋体", serif;
-
 }
 
 body {
@@ -30,24 +29,20 @@ body {
     /* 强调色 */
     --accent: #7c5cf0;
     --accent-soft: #8b6ef7;
-    /* 卡片阴影（轻微模糊，提升层次感） */
+    /* 卡片阴影 */
     --shadow: 0 8px 20px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.03);
-    /* 6. 聊天消息样式 */
-    /* 用户消息气泡背景（紫色） */
+    /* 聊天消息样式 */
     --message-user-bg: #7c5cf0;
-    /* 用户消息文字色（白色） */
     --message-user-text: white;
-    /* AI消息气泡背景（纯白） */
     --message-ai-bg: #ffffff;
-    /* AI消息文字色（深灰） */
     --message-ai-text: #1e293b;
-    /* 7. 代码块样式 */
+    /* 代码块样式 */
     --code-bg: #0f172a;
-    /* 代码块背景色（深蓝黑） */
-    /* 8. 图标颜色 */
+    --code-header-bg: #1e293b;
+    --code-text: #e2e8f0;
+    --code-border: #2d374d;
+    /* 图标颜色 */
     --icon-color: #7c5cf0;
-    /* 图标颜色（紫色，和强调色统一） */
-
 }
 
 /* 深色模式 */
@@ -67,9 +62,11 @@ body {
     --message-ai-bg: #2d374d;
     --message-ai-text: #e9edf5;
     --code-bg: #0f1420;
+    --code-header-bg: #1a202c;
+    --code-text: #f7fafc;
+    --code-border: #374151;
     --icon-color: #b1a0ff;
 }
-
 
 /* 主聊天区域 */
 .container {
@@ -79,15 +76,12 @@ body {
     scroll-behavior: smooth;
 }
 
-/* 首页欢迎区 (与对话互斥) */
+/* 首页欢迎区 */
 .welcome {
     max-width: 1000px;
     margin: 150px auto 0;
-    /* 上下150px，左右自动居中（核心修改） */
     padding: 0 24px;
-    /* 左右内边距，适配小屏幕 */
     text-align: left;
-    /* 保持标题、副标题左对齐 */
 }
 
 .title {
@@ -98,14 +92,12 @@ body {
     -webkit-text-fill-color: transparent;
     background-clip: text;
     margin-bottom: 42px;
-
 }
 
 .subtitle {
     font-size: 1.2rem;
     color: var(--text-secondary);
     margin-bottom: 48px;
-
 }
 
 .suggestion-card {
@@ -123,15 +115,12 @@ body {
     border-radius: 24px;
     padding: 32px 28px;
     width: 200px;
-    /* 保持你原来的宽度，高度由内容决定，不做任何强制修改 */
     height: 163px;
-    /* 核心：固定高度，锁定卡片大小 */
     box-shadow: var(--shadow);
     border: 1px solid var(--border-color);
     cursor: pointer;
     transition: transform 0.1s ease, border-color 0.2s;
     position: relative;
-    /* 关键：让子元素绝对定位以卡片为基准 */
     flex-shrink: 0;
 }
 
@@ -150,15 +139,11 @@ body {
     align-items: center;
     justify-content: center;
     color: var(--icon-color);
-    /* 核心：绝对定位到右下角 */
     position: absolute;
     bottom: 28px;
-    /* 和卡片 padding 一致，贴边 */
     right: 28px;
-    /* 和卡片 padding 一致，贴边 */
 }
 
-/* 图标颜色保持不变 */
 .card:nth-child(1) .card-icon {
     color: #f97316;
 }
@@ -179,7 +164,6 @@ body {
     font-size: 1.2rem;
     line-height: 1.5;
     color: var(--text-color);
-    /* 给右下角图标留出空间，避免文字被挡住 */
     padding-right: 60px;
 }
 
@@ -191,7 +175,6 @@ body {
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    /* 垂直布局：输入容器 + 版权文字 */
     align-items: center;
     gap: 0;
 }
@@ -256,7 +239,7 @@ body {
     right: -6px;
 }
 
-/* 输入行（文本框 + 按钮） */
+/* 输入行 */
 .row-input {
     display: flex;
     align-items: center;
@@ -306,7 +289,7 @@ body {
     background-color: var(--border-color);
 }
 
-/* 发送按钮：紫色圆形纸飞机，默认隐藏 */
+/* 发送按钮 */
 .send-btn {
     background-color: var(--accent) !important;
     color: white !important;
@@ -362,24 +345,25 @@ body {
     text-align: center;
     margin-top: 12px;
     width: 100%;
-
     padding-bottom: 8px;
-    /* 距离页面最底部8px */
 }
 
-/* 聊天消息区基础样式 */
+/* 聊天消息区 */
 .messages-area {
     width: 100%;
     height: 100%;
     padding: 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
-/* 隐藏类（通用） */
+/* 隐藏类 */
 .hidden {
     display: none !important;
 }
 
-/* 优化滚动条样式（可选） */
+/* 滚动条样式 */
 .container::-webkit-scrollbar {
     width: 6px;
 }
@@ -393,14 +377,166 @@ body {
     background-color: transparent;
 }
 
-/* 输入框聚焦样式（可选） */
-.textarea:focus {
-    outline: none;
-    box-shadow: none;
+/* 通用消息项 */
+.message-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: 85%;
 }
 
-/* 图片预览容器位置调整 */
-.preview-box {
-    position: relative;
-    margin-right: 8px;
+/* 用户消息 */
+.user-message {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+/* AI消息 */
+.ai-message {
+    align-self: flex-start;
+}
+
+/* 头像样式 */
+.ai-avatar,
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.ai-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 消息气泡 */
+.message-content {
+    padding: 12px 16px;
+    border-radius: 16px;
+    line-height: 1.6;
+    word-wrap: break-word;
+}
+
+/* 用户气泡 */
+.user-message .message-content {
+    background-color: var(--message-user-bg);
+    color: var(--message-user-text);
+    border-bottom-right-radius: 4px;
+}
+
+/* AI气泡 */
+.ai-message .message-content {
+    background-color: var(--message-ai-bg);
+    color: var(--message-ai-text);
+    border-bottom-left-radius: 4px;
+}
+
+/* ========== 代码块样式（核心适配） ========== */
+/* 覆盖Prism默认样式，适配你的主题变量 */
+.code-block {
+    background: var(--code-bg);
+    border-radius: 12px;
+    margin: 16px 0;
+    overflow: hidden;
+    border: 1px solid var(--code-border);
+}
+
+.code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+    background: var(--code-header-bg);
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.code-block pre {
+    margin: 0;
+    padding: 16px;
+    overflow-x: auto;
+    background: var(--code-bg);
+    color: var(--code-text);
+}
+
+.code-block code {
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+/* 复制按钮 */
+.copy-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+}
+
+.copy-btn:hover {
+    color: var(--accent);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* 覆盖Prism默认样式 */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+    color: #6b7280;
+}
+
+.token.punctuation {
+    color: #94a3b8;
+}
+
+.token.property,
+.token.tag,
+.token.boolean,
+.token.number,
+.token.constant,
+.token.symbol,
+.token.deleted {
+    color: #f87171;
+}
+
+.token.selector,
+.token.attr-name,
+.token.string,
+.token.char,
+.token.builtin,
+.token.inserted {
+    color: #4ade80;
+}
+
+.token.operator,
+.token.entity,
+.token.url,
+.language-css .token.string,
+.style .token.string {
+    color: #60a5fa;
+}
+
+.token.atrule,
+.token.attr-value,
+.token.keyword {
+    color: #c084fc;
+}
+
+.token.function,
+.token.class-name {
+    color: #22d3ee;
+}
+
+.token.regex,
+.token.important,
+.token.variable {
+    color: #fbbf24;
 }
