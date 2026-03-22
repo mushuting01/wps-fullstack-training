@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // ========== 8. 添加消息到界面（修改AI头像为WPS灵犀官方头像） ==========
+    // ========== 8. 添加消息到界面 ==========
     function addMessage(role, content, isHtml = false) {
         if (!messagesArea) return null;
 
@@ -179,7 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (role === 'ai') {
             const avatar = document.createElement('div');
             avatar.className = 'ai-avatar';
-            // 恢复WPS灵犀AI官方头像
+
             avatar.innerHTML = `
                 <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/2cafffeb3ede4333af5504305f97e7e4.png~tplv-a9rns2rl98-image.png?lk3s=8e244e95&rcl=20260320133654931B4482DC8BE706497D&rrcfp=dafada99&x-expires=2090209015&x-signature=WrzseSZxpAruBgPttKU%2FfvrDDSk%3D" 
                      alt="灵犀AI" 
