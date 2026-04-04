@@ -1,167 +1,122 @@
-# 前端开发学习总结
+# 作用域
 
-## 一、React 基础
+了解作用域对程序执行的影响及作用域链的查找机制，使用闭包函数创建隔离作用域避免全局变量污染。
 
-### 1.1 组件化思想
+作用域（scope）规定了变量能够被访问的“范围”，离开了这个“范围”变量便不能被访问，作用域分为全局作用域和局部作用域。
 
-React 的核心理念是**组件化**。将 UI 拆分为独立的、可复用的组件，每个组件只关注自身的逻辑和渲染。
+## 局部作用域
 
-```jsx
-function Welcome({ name }) {
-  return <h1>Hello, {name}</h1>;
-}
-```
+局部作用域分为函数作用域和块作用域。
 
-### 1.2 Hooks 的使用
+### 函数作用域
 
-React Hooks 让函数组件也能拥有状态和生命周期：
+在函数内部声明的变量只能在函数内部被访问，外部无法直接访问。
 
-- **useState** — 管理组件状态
-- **useEffect** — 处理副作用（数据请求、订阅等）
-- **useContext** — 跨组件共享数据
-- **useRef** — 访问 DOM 或保存可变值
-- **useMemo / useCallback** — 性能优化
+```javascript
 
-```jsx
-const [count, setCount] = useState(0);
-
-useEffect(() => {
-  document.title = `点击了 ${count} 次`;
-}, [count]);
-```
-
-### 1.3 路由管理
-
-使用 React Router 实现前端路由：
-
-```jsx
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-
-function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-      </Routes>
-    </BrowserRouter>
-  );
-}
-```
-
----
-
-## 附图
-
-![flower](assets/flower.png)
-
----
-
-## 二、Tailwind CSS
-
-### 2.1 实用优先的 CSS 框架
-
-Tailwind CSS 采用原子化 CSS 思想，通过组合小的工具类来构建 UI：
-
-```html
-<button class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-  按钮
-</button>
-```
-
-### 2.2 响应式设计
-
-Tailwind 内置响应式断点前缀：
-
-| 前缀 | 最小宽度 | 说明 |
-|------|---------|------|
-| `sm:` | 640px | 小屏幕 |
-| `md:` | 768px | 中等屏幕 |
-| `lg:` | 1024px | 大屏幕 |
-| `xl:` | 1280px | 超大屏幕 |
-
-### 2.3 常用类名速查
-
-- **布局**: `flex`, `grid`, `block`, `hidden`
-- **间距**: `p-4`, `m-2`, `space-x-4`, `gap-6`
-- **尺寸**: `w-full`, `h-screen`, `max-w-lg`
-- **颜色**: `bg-white`, `text-gray-700`, `border-blue-500`
-- **圆角**: `rounded`, `rounded-lg`, `rounded-full`
-- **阴影**: `shadow`, `shadow-md`, `shadow-lg`
-
----
-
-## 三、HTTP 请求与 API 交互
-
-### 3.1 Axios 基础用法
-
-```js
-import axios from 'axios';
-
-const api = axios.create({
-  baseURL: '/api',
-  timeout: 10000,
-});
-
-// 请求拦截器 — 添加认证令牌
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+<script>
+  // 声明 counter 函数
+  function counter(x, y) {
+    // 函数内部声明的变量
+    const s = x + y
+    console.log(s) // 18
   }
-  return config;
-});
+  // 设用 counter 函数
+  counter(10, 8)
+  // 访问变量 s
+  console.log(s) // 报错
+</script>
 ```
+**总结：**
 
-### 3.2 常见请求模式
+1. 函数内部声明的变量，在函数外部无法被访问
+2. 函数的参数也是函数内部的局部变量
+3. 不同函数内部声明的变量无法互相访问
+4. 函数执行完毕后，函数内部的变量实际被清空了
 
-```js
-// GET 请求 — 获取列表
-const { data } = await api.get('/courses', { params: { page: 1, pageSize: 10 } });
+### 块作用域
 
-// POST 请求 — 创建资源
-await api.post('/courses', { name: '新课程', description: '描述' });
+在 JavaScript 中使用 `{}` 包裹的代码称为代码块，代码块内部声明的变量外部将【有可能】无法被访问。
 
-// PUT 请求 — 更新资源
-await api.put('/courses/1', { name: '更新后的名称' });
-
-// DELETE 请求 — 删除资源
-await api.delete('/courses/1');
+```javascript
+<script>
+  {
+    // age 只能在该代码块中被访问
+    let age = 18;
+    console.log(age); // 正常
+  }
+  
+  // 超出了 age 的作用域
+  console.log(age) // 报错
+  
+  let flag = true;
+  if(flag) {
+    // str 只能在该代码块中被访问
+    let str = 'hello world!'
+    console.log(str); // 正常
+  }
+  
+  // 超出了 str 的作用域
+  console.log(str); // 报错
+  
+  for(let t = 1; t <= 6; t++) {
+    // t 只能在该代码块中被访问
+    console.log(t); // 正常
+  }
+  
+  // 超出了 t 的作用域
+  console.log(t); // 报错
+</script>
 ```
+JavaScript 中除了变量外还有常量，常量与变量本质的区别是【常量必须要有值且不允许被重新赋值】，常量值为对象时其属性和方法允许重新赋值。
 
----
+```javascript
+<script>
+  // 必须要有值
+  const version = '1.0.0';
 
-## 四、项目实战要点
+  // 不能重新赋值
+  // version = '1.0.1';
 
-### 4.1 项目结构建议
+  // 常量值为对象类型
+  const user = {
+    name: '小明',
+    age: 18
+  }
 
+  // 不能重新赋值
+  user = {};
+
+  // 属性和方法允许被修改
+  user.name = '小小明';
+  user.gender = '男';
+</script>
 ```
-src/
-├── api/          # API 请求封装
-├── components/   # 可复用组件
-├── context/      # React Context
-├── layouts/      # 布局组件
-├── pages/        # 页面组件
-├── App.jsx       # 根组件
-├── main.jsx      # 入口文件
-└── index.css     # 全局样式
+# 作用域
+
+了解作用域对程序执行的影响及作用域链的查找机制，使用闭包函数创建隔离作用域避免全局变量污染。
+
+作用域（scope）规定了变量能够被访问的“范围”，离开了这个“范围”变量便不能被访问，作用域分为全局作用域和局部作用域。
+
+## 局部作用域
+
+局部作用域分为函数作用域和块作用域。
+
+### 函数作用域
+
+在函数内部声明的变量只能在函数内部被访问，外部无法直接访问。
+
+```javascript
+<script>
+  // 声明 counter 函数
+  function counter(x, y) {
+    // 函数内部声明的变量
+    const s = x + y
+    console.log(s) // 18
+  }
+  // 调用 counter 函数
+  counter(10, 8)
+  // 访问变量 s
+  console.log(s) // 报错
+</script>
 ```
-
-### 4.2 开发流程
-
-1. 分析需求，确定页面和功能模块
-2. 搭建项目骨架（路由、布局、API 封装）
-3. 逐个实现页面功能
-4. 联调接口，处理异常情况
-5. 优化体验（加载态、空状态、错误提示）
-
-### 4.3 调试技巧
-
-- 使用浏览器 DevTools 的 Network 面板查看请求
-- 使用 React Developer Tools 检查组件状态
-- `console.log` 配合断点调试定位问题
-- 善用 VS Code 的搜索和代码跳转功能
-
----
-
-> 💡 **提示**：动手实践是最好的学习方式。遇到问题时先阅读官方文档，然后尝试自己解决，最后再寻求帮助。

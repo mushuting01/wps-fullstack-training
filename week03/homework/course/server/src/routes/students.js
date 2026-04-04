@@ -67,21 +67,85 @@ router.get('/:id', authenticateToken, async (ctx) => {
 // 提示：参考 API.md 中 4.4 的接口说明，以及 courses.js 中创建课程的实现
 // 需要：参数校验、学号唯一性检查、插入数据库、更新选课计数
 router.post('/', authenticateToken, async (ctx) => {
-  fail(ctx, 501, '该接口尚未实现，请完成开发');
-});
+  const { name, student_no, class_name, phone, email, status, course_ids } = ctx.request.body;
 
+  if (!name || !student_no) {
+    return fail(ctx, 400, '学生姓名和学号不能为空');
+  }
+
+  const exists = db.prepare('SELECT id FROM students WHERE student_no = ?').get(student_no);
+  if (exists) {
+    return fail(ctx, 400, '学号已存在');
+  }
+
+  const result = db.prepare(`
+    INSERT INTO students (name, student_no, class_name, phone, email, status, course_ids, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))
+  `).run(
+    name,
+    student_no,
+    class_name || '',
+    phone || '',
+    email || '',
+    status || 'active',
+    JSON.stringify(course_ids || [])
+  );
+
+  updateCourseCounts();
+  const student = db.prepare('SELECT * FROM students WHERE id = ?').get(result.lastInsertRowid);
+  ctx.status = 201;
+  success(ctx, student);
+});
 // TODO: 实现更新学生接口 PUT /:id
 // 提示：参考 API.md 中 4.5 的接口说明，以及 courses.js 中更新课程的实现
 // 需要：检查学生是否存在、学号唯一性校验、更新数据库、更新选课计数
 router.put('/:id', authenticateToken, async (ctx) => {
-  fail(ctx, 501, '该接口尚未实现，请完成开发');
+  const existing = db.prepare('SELECT * FROM students WHERE id = ?').get(ctx.params.id);
+  if (!existing) {
+    return fail(ctx, 404, '学生不存在');
+  }
+
+  const { name, student_no, class_name, phone, email, status, course_ids } = ctx.request.body;
+
+  if (student_no && student_no !== existing.student_no) {
+    const exists = db.prepare('SELECT id FROM students WHERE student_no = ?').get(student_no);
+    if (exists) {
+      return fail(ctx, 400, '学号已存在');
+    }
+  }
+
+  db.prepare(`
+    UPDATE students
+    SET name=?, student_no=?, class_name=?, phone=?, email=?, status=?, course_ids=?, updated_at=datetime('now')
+    WHERE id=?
+  `).run(
+    name ?? existing.name,
+    student_no ?? existing.student_no,
+    class_name ?? existing.class_name,
+    phone ?? existing.phone,
+    email ?? existing.email,
+    status ?? existing.status,
+    course_ids ? JSON.stringify(course_ids) : existing.course_ids,
+    ctx.params.id
+  );
+
+  updateCourseCounts();
+  const student = db.prepare('SELECT * FROM students WHERE id = ?').get(ctx.params.id);
+  success(ctx, student);
 });
 
 // TODO: 实现删除学生接口 DELETE /:id
 // 提示：参考 API.md 中 4.6 的接口说明，以及 courses.js 中删除课程的实现
 // 需要：检查学生是否存在、删除数据库记录、更新选课计数
 router.delete('/:id', authenticateToken, async (ctx) => {
-  fail(ctx, 501, '该接口尚未实现，请完成开发');
+  const existing = db.prepare('SELECT * FROM students WHERE id = ?').get(ctx.params.id);
+  if (!existing) {
+    return fail(ctx, 404, '学生不存在');
+  }
+
+  db.prepare('DELETE FROM students WHERE id = ?').run(ctx.params.id);
+  updateCourseCounts();
+  success(ctx, null, '删除成功');
 });
 
 function updateCourseCounts() {
