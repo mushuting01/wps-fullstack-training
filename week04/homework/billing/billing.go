@@ -1,0 +1,86 @@
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+// -------------------------- 常量定义--------------------------
+const (
+	Version       = "1.0.0" // 计费规则版本号
+	PriceTier1    = 0.5     // 第一档单价 0~200度
+	PriceTier2    = 0.8     // 第二档单价 201~400度
+	PriceTier3    = 1.2     // 第三档单价 401度以上
+	Tier1Max      = 200     // 第一档上限
+	Tier2Max      = 400     // 第二档上限
+	PeakStart     = 8       // 峰电开始
+	PeakEnd       = 22      // 峰电结束
+	PeakFactor    = 1.1     // 峰电上浮10%
+	OffPeakFactor = 0.8     // 谷电下浮20%
+)
+
+// -------------------------- 初始化函数--------------------------
+func init() {
+	fmt.Println("===== 电费计费引擎初始化 =====")
+	fmt.Printf("计费规则版本：%s\n", Version)
+	fmt.Printf("系统初始化时间：%s\n", time.Now().Format("2026-04-07 15:04:05"))
+	fmt.Println("================================")
+}
+
+// -------------------------- 阶梯电费计算 --------------------------
+func calcStepPrice(usage float64) float64 {
+	var total float64
+
+	if usage <= Tier1Max {
+		// 第一档
+		total = usage * PriceTier1
+	} else if usage <= Tier2Max {
+		// 第二档：200度按0.5 + 超出部分按0.8
+		total = Tier1Max*PriceTier1 + (usage-Tier1Max)*PriceTier2
+	} else {
+		// 第三档：前400度费用 + 超出部分按1.2
+		total = Tier1Max*PriceTier1 + (Tier2Max-Tier1Max)*PriceTier2 + (usage-Tier2Max)*PriceTier3
+	}
+	return total
+}
+
+// -------------------------- 峰谷因子计算 --------------------------
+func calcRateFactor(hour int) float64 {
+	if hour >= PeakStart && hour < PeakEnd {
+		return PeakFactor
+	}
+	return OffPeakFactor
+}
+
+// -------------------------- 格式化输出账单 --------------------------
+func formatOutput(usage float64, hour int, finalPrice float64) {
+	fmt.Println("\n--- 账单明细 ---")
+	fmt.Printf("当前用电：%.2f 度\n", usage)
+	fmt.Printf("当前时段：%02d:00 点\n", hour)
+	fmt.Printf("最终电费：%.2f 元\n", finalPrice)
+	fmt.Println("----------------")
+}
+
+// -------------------------- 主函数 --------------------------
+func main() {
+	// 1. 用户输入
+	var usage float64
+	var hour int
+
+	fmt.Print("\n请输入用电量（度）：")
+	fmt.Scan(&usage)
+	fmt.Print("请输入用电小时（0~23）：")
+	fmt.Scan(&hour)
+
+	// 2. 计算基础电费
+	basePrice := calcStepPrice(usage)
+
+	// 3. 计算峰谷因子
+	factor := calcRateFactor(hour)
+
+	// 4. 最终电费
+	finalPrice := basePrice * factor
+
+	// 5. 输出账单
+	formatOutput(usage, hour, finalPrice)
+}
