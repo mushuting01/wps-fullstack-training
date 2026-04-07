@@ -30,3 +30,4 @@
 
 ## 六、测试结果
 执行 go test -v 全部用例通过
+![单元测试通过](./assets/billing_test.png)
