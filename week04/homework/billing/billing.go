@@ -23,7 +23,7 @@ const (
 func init() {
 	fmt.Println("===== 电费计费引擎初始化 =====")
 	fmt.Printf("计费规则版本：%s\n", Version)
-	fmt.Printf("系统初始化时间：%s\n", time.Now().Format("2026-04-07 15:04:05"))
+	fmt.Printf("系统初始化时间：%s\n", time.Now().Format("2006-01-02 15:04:05"))
 	fmt.Println("================================")
 }
 
