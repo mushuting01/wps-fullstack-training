@@ -61,6 +61,19 @@ func formatOutput(usage float64, hour int, finalPrice float64) {
 	fmt.Println("----------------")
 }
 
+// -------------------------- 输入校验 --------------------------
+func checkInput(usage float64, hour int) error {
+	// 用电量不能为负数
+	if usage < 0 {
+		return fmt.Errorf("输入错误：用电量不能为负数")
+	}
+	// 小时必须在 0~23 之间
+	if hour < 0 || hour > 23 {
+		return fmt.Errorf("输入错误：小时必须在 0~23 之间")
+	}
+	return nil
+}
+
 // -------------------------- 主函数 --------------------------
 func main() {
 	// 1. 用户输入
@@ -71,6 +84,12 @@ func main() {
 	fmt.Scan(&usage)
 	fmt.Print("请输入用电小时（0~23）：")
 	fmt.Scan(&hour)
+
+	err := checkInput(usage, hour)
+	if err != nil {
+		fmt.Println("程序退出：", err)
+		return // 直接退出，不继续计算
+	}
 
 	// 2. 计算基础电费
 	basePrice := calcStepPrice(usage)

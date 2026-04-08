@@ -49,3 +49,29 @@ func TestCalcRateFactor(t *testing.T) {
 		})
 	}
 }
+
+// 报错校验
+func TestCheckInput(t *testing.T) {
+	tests := []struct {
+		name    string
+		usage   float64
+		hour    int
+		wantErr bool // 是否期望报错
+	}{
+		{"正常输入", 100, 12, false},
+		{"用电量负数", -10, 12, true},
+		{"小时负数", 100, -1, true},
+		{"小时超过23", 100, 24, true},
+		{"小时等于24", 100, 24, true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := checkInput(tt.usage, tt.hour)
+			// 判断是否和预期一致
+			if (err != nil) != tt.wantErr {
+				t.Errorf("checkInput() error = %v, wantErr %v", err, tt.wantErr)
+			}
+		})
+	}
+}
