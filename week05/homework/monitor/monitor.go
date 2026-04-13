@@ -7,8 +7,15 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"sync"
 	"time"
 )
+
+// protocol:协议
+// timeout:超时时间
+// port:端口
+// retry_count:"失败重试次数"
+// check_content:检查响应里是否包含这个文字
 
 // 完整结构体，匹配所有JSON字段
 type Target struct {
@@ -21,8 +28,18 @@ type Target struct {
 	CheckContent string `json:"check_content,omitempty"`
 }
 
+// 一个新的结构体，记录整个Targets数组，元素就是上一个结构体的元素
 type Config struct {
 	Targets []Target `json:"targets"`
+}
+
+// 新增：结果结构体，统一收集，收集每个探测任务的结果
+// 并发探测（好几个任务同时跑），必须打包成一个结构体 → 放进通道
+type ProbeResult struct {
+	Name    string
+	Result  string
+	Err     error
+	Latency time.Duration // 新增：记录耗时，用于报表
 }
 
 func main() {
@@ -41,16 +58,94 @@ func main() {
 	}
 
 	fmt.Println("===== 服务监控结果 =====")
-	// 遍历所有目标
-	for _, target := range config.Targets {
-		fmt.Printf("%s → ", target.Name)
-		result, err := checkTarget(target)
-		if err != nil {
-			fmt.Println("Fail")
+	// // 遍历所有目标
+	// for _, target := range config.Targets {
+	// 	fmt.Printf("%s → ", target.Name)
+	// 	result, err := checkTarget(target)
+	// 	if err != nil {
+	// 		fmt.Println("Fail")
+	// 	} else {
+	// 		fmt.Println(result)
+	// 	}
+	// }
+
+	//并发的核心
+
+	var wg sync.WaitGroup
+	resultChen := make(chen ProbeResult , len(config.Targits))
+	
+
+	//循环启动协程
+	for _ , target := range config.Targets {
+		wg.Add(1)
+		go func (t Target) {
+			defer wg.Done()
+			start := timeNow()
+			result,err := checkTarget(t)
+			//发送结果到channel
+			resultChan <- ProbeResult{
+				Name:    t.Name,
+				Result:  result,
+				Err:     err,
+				Latency: time.Since(start),
+			}(target)
+
+		}
+
+		//等待所有的协程完成后关闭channel
+		go func(){
+			wg.Wait()
+			close(resultChen)
+		}()
+
+
+		// 统一收集结果，打印
+	var results []ProbeResult
+	for res := range resultChan {
+		results = append(results, res)
+		if res.Err != nil {
+			fmt.Printf("%s → Fail (耗时: %v)\n", res.Name, res.Latency)
 		} else {
-			fmt.Println(result)
+			fmt.Printf("%s → %s (耗时: %v)\n", res.Name, res.Result, res.Latency)
 		}
 	}
+
+	//结果统计报表，智能分析
+	fmt.Println("\n===== 性能分析报表 =====")
+	total := len(results)
+	success := 0
+
+	//最大耗时，最小耗时，总耗时
+	var maxLatency, minLatency, totalLatency time.Duration
+	minLatency = 1 << 60 // 初始化为最大值（一个超级大的数字）
+
+	// 统计数据
+	for _, res := range results {
+		if res.Err == nil {
+			success++
+			totalLatency += res.Latency
+			if res.Latency > maxLatency {
+				maxLatency = res.Latency
+			}
+			if res.Latency < minLatency {
+				minLatency = res.Latency
+			}
+		}
+	}
+
+	// 打印统计
+	fmt.Printf("总目标数: %d\n", total)
+	fmt.Printf("成功数: %d | 失败数: %d | 成功率: %.2f%%\n", success, total-success, float64(success)/float64(total)*100)
+	if success > 0 {
+		fmt.Printf("平均响应时间: %v | 最大: %v | 最小: %v\n", totalLatency/time.Duration(success), maxLatency, minLatency)
+	}
+
+	fmt.Println("\n===== 全部探测完成 =====")
+}
+
+
+	}
+
 }
 
 // 检查单个目标，支持重试
@@ -61,11 +156,12 @@ func checkTarget(t Target) (string, error) {
 		var res string
 		var err error
 
-		if t.Protocol == "http" {
+		switch t.Protocol {
+		case "http":
 			res, err = checkHTTP(t.Address, timeout, t.CheckContent)
-		} else if t.Protocol == "tcp" {
+		case "tcp":
 			res, err = checkTCP(t.Address, t.Port, timeout)
-		} else {
+		default:
 			return "", fmt.Errorf("不支持的协议")
 		}
 
@@ -83,10 +179,19 @@ func checkTarget(t Target) (string, error) {
 // HTTP检查，支持UA、内容校验
 func checkHTTP(url string, timeout time.Duration, checkContent string) (string, error) {
 	client := http.Client{Timeout: timeout}
+
+	// 	NewRequest：创建一个 “请求对象”，准备访问网页
+	// "GET"：获取内容（最常用）
+	// url：要访问的地址
+	// nil：没有附带数据
 	req, _ := http.NewRequest("GET", url, nil)
+
 	// 模拟浏览器UA，解决403问题
 	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
 
+	// 	Do(req) = 提交申请表 → 访问网址
+	// resp：服务器返回的结果（状态码、内容…）
+	// err：是否失败
 	resp, err := client.Do(req)
 	if err != nil {
 		return "", err
@@ -95,11 +200,14 @@ func checkHTTP(url string, timeout time.Duration, checkContent string) (string, 
 
 	// 内容校验逻辑
 	if checkContent != "" {
+
+		// 把网页的所有文字、代码全部读出来。
 		body, err := io.ReadAll(resp.Body)
 		if err != nil {
 			return "", err
 		}
 		if contains(string(body), checkContent) {
+			// 就去网页里找有没有 Go
 			return fmt.Sprintf("Contains \"%s\"", checkContent), nil
 		}
 		return "", fmt.Errorf("内容不包含%s", checkContent)
