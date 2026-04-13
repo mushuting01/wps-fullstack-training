@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"time"
 )
 
@@ -31,17 +32,20 @@ func init() {
 func calcStepPrice(usage float64) float64 {
 	var total float64
 
+	if usage <= 0 {
+		return 0
+	}
+
 	if usage <= Tier1Max {
-		// 第一档
 		total = usage * PriceTier1
 	} else if usage <= Tier2Max {
-		// 第二档：200度按0.5 + 超出部分按0.8
 		total = Tier1Max*PriceTier1 + (usage-Tier1Max)*PriceTier2
 	} else {
-		// 第三档：前400度费用 + 超出部分按1.2
 		total = Tier1Max*PriceTier1 + (Tier2Max-Tier1Max)*PriceTier2 + (usage-Tier2Max)*PriceTier3
 	}
-	return total
+
+	// 保留两位小数，保证金额精度
+	return math.Round(total*100) / 100
 }
 
 // -------------------------- 峰谷因子计算 --------------------------
@@ -98,7 +102,7 @@ func main() {
 	factor := calcRateFactor(hour)
 
 	// 4. 最终电费
-	finalPrice := basePrice * factor
+	finalPrice := math.Round(basePrice*factor*100) / 100
 
 	// 5. 输出账单
 	formatOutput(usage, hour, finalPrice)
