@@ -72,34 +72,33 @@ func main() {
 	//并发的核心
 
 	var wg sync.WaitGroup
-	resultChen := make(chen ProbeResult , len(config.Targits))
-	
+	resultChan := make(chan ProbeResult, len(config.Targets))
 
 	//循环启动协程
-	for _ , target := range config.Targets {
+	for _, target := range config.Targets {
 		wg.Add(1)
-		go func (t Target) {
+		go func(t Target) {
 			defer wg.Done()
-			start := timeNow()
-			result,err := checkTarget(t)
+			start := time.Now()
+			result, err := checkTarget(t)
 			//发送结果到channel
 			resultChan <- ProbeResult{
 				Name:    t.Name,
 				Result:  result,
 				Err:     err,
 				Latency: time.Since(start),
-			}(target)
+			}
 
-		}
+		}(target)
+	}
 
-		//等待所有的协程完成后关闭channel
-		go func(){
-			wg.Wait()
-			close(resultChen)
-		}()
+	//等待所有的协程完成后关闭channel
+	go func() {
+		wg.Wait()
+		close(resultChan)
+	}()
 
-
-		// 统一收集结果，打印
+	// 统一收集结果，打印
 	var results []ProbeResult
 	for res := range resultChan {
 		results = append(results, res)
@@ -141,11 +140,6 @@ func main() {
 	}
 
 	fmt.Println("\n===== 全部探测完成 =====")
-}
-
-
-	}
-
 }
 
 // 检查单个目标，支持重试
