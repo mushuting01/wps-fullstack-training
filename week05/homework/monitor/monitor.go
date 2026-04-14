@@ -56,7 +56,7 @@ func main() {
 	fmt.Println("全局超时:", *globalTimeout, "秒")
 	fmt.Println("详细模式:", *verbose)
 	// 读取配置文件
-	file, err := os.ReadFile("config.json")
+	file, err := os.ReadFile(*configFile)
 	if err != nil {
 		fmt.Println("读取配置失败:", err)
 		return
@@ -119,12 +119,15 @@ func main() {
 
 	// 统一收集结果，打印
 	var results []ProbeResult
+
 	for res := range resultChan {
 		results = append(results, res)
-		if res.Err != nil {
-			fmt.Printf("%s → Fail (耗时: %v)\n", res.Name, res.Latency)
-		} else {
-			fmt.Printf("%s → %s (耗时: %v)\n", res.Name, res.Result, res.Latency)
+		if *verbose {
+			if res.Err != nil {
+				fmt.Printf("%s → Fail (耗时: %v)\n", res.Name, res.Latency)
+			} else {
+				fmt.Printf("%s → %s (耗时: %v)\n", res.Name, res.Result, res.Latency)
+			}
 		}
 	}
 
@@ -173,18 +176,26 @@ func main() {
 
 	// 把控制台输出重定向到日志文件（可选，也可以手动复制）
 	// 或者直接把报表内容写入文件
-	logContent := fmt.Sprintf(`===== 服务监控结果 =====
-%s
-===== 性能分析报表 =====
-总目标数: %d
-成功数: %d | 失败数: %d | 成功率: %.2f%%
-平均响应时间: %v | 最大: %v | 最小: %v
-===== 全部探测完成 =====`,
-		// 这里可以拼接你的探测结果，或者直接用fmt.Fprintf写入
-		"", total, success, total-success, float64(success)/float64(total)*100,
-		totalLatency/time.Duration(success), maxLatency, minLatency,
-	)
-	logFile.WriteString(logContent) //把上面拼好的报表文字，写入 .log 文件里
+	// 先写入每个服务的探测结果
+	logFile.WriteString("===== 服务监控结果 =====\n")
+	for _, res := range results {
+		if res.Err != nil {
+			fmt.Fprintf(logFile, "%s → Fail (耗时: %v)\n", res.Name, res.Latency)
+		} else {
+			fmt.Fprintf(logFile, "%s → %s (耗时: %v)\n", res.Name, res.Result, res.Latency)
+		}
+	}
+
+	// 再写入性能报表
+	fmt.Fprintf(logFile, "\n===== 性能分析报表 =====\n")
+	fmt.Fprintf(logFile, "总目标数: %d\n", total)
+	fmt.Fprintf(logFile, "成功数: %d | 失败数: %d | 成功率: %.2f%%\n", success, total-success, float64(success)/float64(total)*100)
+	if success > 0 {
+		fmt.Fprintf(logFile, "平均响应时间: %v | 最大: %v | 最小: %v\n", totalLatency/time.Duration(success), maxLatency, minLatency)
+	}
+	fmt.Fprintf(logFile, "\n===== 全部探测完成 =====\n")
+	// 这里可以拼接你的探测结果，或者直接用fmt.Fprintf写入
+
 	fmt.Printf("\n日志已生成: %s\n", logFileName)
 
 }
