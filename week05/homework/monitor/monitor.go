@@ -95,6 +95,8 @@ func main() {
 		wg.Add(1)
 		go func(t Target) {
 			defer wg.Done()
+
+			time.Sleep(1 * time.Second) // 模拟耗时
 			start := time.Now()
 			result, err := checkTarget(t)
 			//发送结果到channel
@@ -227,7 +229,7 @@ func checkHTTP(url string, timeout time.Duration, checkContent string) (string, 
 	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
 		return resp.Status, nil
 	}
-	return "", fmt.Errorf(resp.Status)
+	return "", fmt.Errorf("%s", resp.Status)
 }
 
 // TCP端口检查
