@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"flag"
 	"fmt"
 	"io"
 	"net"
@@ -43,6 +44,16 @@ type ProbeResult struct {
 }
 
 func main() {
+
+	//命令行参数
+	configFile := flag.String("config", "config.json", "配置文件路径")
+	globalTimeout := flag.Int("timeout", 3, "全局超时秒数")
+	verbose := flag.Bool("v", false, "详细模式")
+	flag.Parse()
+
+	fmt.Println("配置文件:", *configFile)
+	fmt.Println("全局超时:", *globalTimeout, "秒")
+	fmt.Println("详细模式:", *verbose)
 	// 读取配置文件
 	file, err := os.ReadFile("config.json")
 	if err != nil {
@@ -55,6 +66,11 @@ func main() {
 	if err := json.Unmarshal(file, &config); err != nil {
 		fmt.Println("解析JSON失败:", err)
 		return
+	}
+
+	// 全局超时覆盖（命令行 --timeout 生效）
+	for i := range config.Targets {
+		config.Targets[i].Timeout = *globalTimeout * 1000
 	}
 
 	fmt.Println("===== 服务监控结果 =====")
