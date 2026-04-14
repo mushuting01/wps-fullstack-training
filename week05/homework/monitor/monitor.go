@@ -46,6 +46,7 @@ type ProbeResult struct {
 func main() {
 
 	//命令行参数
+	//指定参数，默认值，说明
 	configFile := flag.String("config", "config.json", "配置文件路径")
 	globalTimeout := flag.Int("timeout", 3, "全局超时秒数")
 	verbose := flag.Bool("v", false, "详细模式")
@@ -158,13 +159,56 @@ func main() {
 	}
 
 	fmt.Println("\n===== 全部探测完成 =====")
+
+	//生成日志文件
+	//Format("20060102150405")：把时间格式化成 年月日时分秒
+	//Sprintf：你给它模板 + 变量，它帮你拼成一整段字符串。不打印，只返回一段字符串
+	logFileName := fmt.Sprintf("monitor-log-%s.log", time.Now().Format("20060102150405"))
+	logFile, err := os.Create(logFileName) //在当前目录新建一个文件
+	if err != nil {
+		fmt.Println("创建日志文件失败:", err)
+		return
+	}
+	defer logFile.Close() //函数结束时自动关闭文件
+
+	// 把控制台输出重定向到日志文件（可选，也可以手动复制）
+	// 或者直接把报表内容写入文件
+	logContent := fmt.Sprintf(`===== 服务监控结果 =====
+%s
+===== 性能分析报表 =====
+总目标数: %d
+成功数: %d | 失败数: %d | 成功率: %.2f%%
+平均响应时间: %v | 最大: %v | 最小: %v
+===== 全部探测完成 =====`,
+		// 这里可以拼接你的探测结果，或者直接用fmt.Fprintf写入
+		"", total, success, total-success, float64(success)/float64(total)*100,
+		totalLatency/time.Duration(success), maxLatency, minLatency,
+	)
+	logFile.WriteString(logContent) //把上面拼好的报表文字，写入 .log 文件里
+	fmt.Printf("\n日志已生成: %s\n", logFileName)
+
 }
 
 // 检查单个目标，支持重试
+// 检查单个目标，支持重试（符合老师要求：retry_count 可选）
 func checkTarget(t Target) (string, error) {
 	timeout := time.Millisecond * time.Duration(t.Timeout)
-	// 重试循环
-	for i := 0; i <= t.RetryCount; i++ {
+	// 核心逻辑
+	// 1. 没有 retry_count → 不重试
+	// 2. 有 → 最多重试 retry_count 次
+	// 3. 且不能超过 3 次
+
+	maxRetry := 0 // 默认不重试
+	if t.RetryCount > 0 {
+		maxRetry = t.RetryCount
+	}
+	// 限制最大重试 3 次
+	if maxRetry > 3 {
+		maxRetry = 3
+	}
+
+	// 真正执行：最多执行 1 + 重试 次
+	for i := 0; i <= maxRetry; i++ {
 		var res string
 		var err error
 
@@ -177,15 +221,18 @@ func checkTarget(t Target) (string, error) {
 			return "", fmt.Errorf("不支持的协议")
 		}
 
+		// 成功就直接返回
 		if err == nil {
 			return res, nil
 		}
-		// 重试提示
-		if i < t.RetryCount {
+
+		// 最后一次不打印重试
+		if i < maxRetry {
 			fmt.Printf("(第%d次重试) ", i+1)
 		}
 	}
-	return "", fmt.Errorf("重试失败")
+
+	return "", fmt.Errorf("重试失败，已尝试 %d 次", maxRetry+1)
 }
 
 // HTTP检查，支持UA、内容校验

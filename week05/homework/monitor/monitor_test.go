@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// 测试 contains 函数（核心工具函数，必测）
+// 测试 contains 函数
 func TestContains(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -31,7 +31,7 @@ func TestContains(t *testing.T) {
 	}
 }
 
-// 测试 HTTP 检查函数（修复client未使用问题）
+// 测试 HTTP 检查函数
 func TestCheckHTTP(t *testing.T) {
 	// 创建模拟HTTP服务器
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -55,15 +55,15 @@ func TestCheckHTTP(t *testing.T) {
 	}
 }
 
-// 测试 TCP 检查函数（修复result未使用问题）
+// 测试 TCP 检查函数
 func TestCheckTCP(t *testing.T) {
-	// 测试1：无效端口（期望失败）
+	// 测试1：无效端口
 	_, err := checkTCP("localhost", 99999, 100*time.Millisecond)
 	if err == nil {
 		t.Fatal("期望连接失败，实际连接成功")
 	}
 
-	// 测试2：合法端口（以本地回环为例，可根据环境调整）
+	// 测试2：合法端口
 	// 这里用一个大概率开放的端口，或者用真实服务测试
 	_, err = checkTCP("127.0.0.1", 80, 500*time.Millisecond)
 	// 注意：如果本地80端口未开放，这个测试会失败，可注释掉
@@ -74,13 +74,42 @@ func TestCheckTCP(t *testing.T) {
 
 // 测试 checkTarget 重试逻辑
 func TestCheckTargetRetry(t *testing.T) {
-	// 测试不支持的协议
+	// 测试1：不支持的协议 → 直接报错，不重试
 	target := Target{
-		Name:     "测试",
-		Protocol: "udp", // 不支持的协议
+		Name:     "测试不支持协议",
+		Protocol: "udp", // 不支持
 	}
 	_, err := checkTarget(target)
 	if err == nil {
-		t.Error("期望协议不支持报错，实际未报错")
+		t.Error("期望报错：不支持的协议，但是没有报错")
+	}
+
+	// 测试2：有 retry_count = 2 → 会重试2次
+	// 用一个一定失败的地址
+	target2 := Target{
+		Name:       "测试重试",
+		Protocol:   "tcp",
+		Address:    "127.0.0.1",
+		Port:       99999, // 无效端口
+		Timeout:    100,
+		RetryCount: 2, // 重试2次
+	}
+	_, err = checkTarget(target2)
+	if err == nil {
+		t.Error("期望失败，但是成功了")
+	}
+
+	// 测试3：没有 retry_count → 不重试
+	target3 := Target{
+		Name:       "测试不重试",
+		Protocol:   "tcp",
+		Address:    "127.0.0.1",
+		Port:       99999,
+		Timeout:    100,
+		RetryCount: 0, // 不重试
+	}
+	_, err = checkTarget(target3)
+	if err == nil {
+		t.Error("期望失败，但是成功了")
 	}
 }
