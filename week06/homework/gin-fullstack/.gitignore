@@ -1,0 +1,52 @@
+/web/node_modules
+/web/dist
+
+.DS_Store
+
+# local env files
+.env.local
+.env.*.local
+
+# Log files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editor directories and files
+.idea
+.vscode
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+rm_file/
+/server/log/
+/server/gva
+/server/server
+/server/latest_log
+/server/__debug_bin*
+/server/*.local.yaml
+server/uploads/
+
+*.iml
+web/.pnpm-debug.log
+web/pnpm-lock.yaml
+
+# binary files
+*.exe
+
+# SQLite database files
+*.db
+*.sqlite
+*.sqlite3
+
+
+# 忽略配置文件（包含密码）
+config.yaml
+.env
+
+# 忽略日志
+*.log
+logs/
