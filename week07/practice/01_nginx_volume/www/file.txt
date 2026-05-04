@@ -1,0 +1,2 @@
+Hello from mounted volume!
+This file is served from the host directory.

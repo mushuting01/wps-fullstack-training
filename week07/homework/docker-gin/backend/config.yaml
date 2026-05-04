@@ -1,0 +1,25 @@
+# 数据库配置
+database:
+  host: ${DB_HOST}
+  port: ${DB_PORT}
+  user: ${DB_USER}
+  password: ${DB_PASSWORD}
+  name: ${DB_NAME}
+
+# Redis 配置
+redis:
+  addr: ${REDIS_ADDR}
+  password: ${REDIS_PASSWORD}
+
+# JWT 配置
+jwt:
+  secret: ${JWT_SECRET}
+
+# AI 服务配置 (DeepSeek 通过阿里云百炼调用)
+ai:
+  url: ${AI_URL}
+  key: ${AI_KEY}
+
+# 服务配置
+server:
+  port: ${SERVER_PORT}
