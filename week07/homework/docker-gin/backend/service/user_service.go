@@ -2,6 +2,7 @@ package service
 
 import (
 	"errors"
+	"log"
 
 	"word-learning/model"
 	"word-learning/utils"
@@ -19,12 +20,14 @@ func (s *UserService) Register(username, password, email, nickname string) (*mod
 	// 检查用户名是否已存在
 	var existingUser model.User
 	if err := model.DB.Where("username = ?", username).First(&existingUser).Error; err == nil {
+		log.Printf("注册失败: 用户名已存在 - %s", username)
 		return nil, errors.New("用户名已存在")
 	}
 
 	// 检查邮箱是否已存在
 	if email != "" {
 		if err := model.DB.Where("email = ?", email).First(&existingUser).Error; err == nil {
+			log.Printf("注册失败: 邮箱已被使用 - %s", email)
 			return nil, errors.New("邮箱已被使用")
 		}
 	}
@@ -32,18 +35,24 @@ func (s *UserService) Register(username, password, email, nickname string) (*mod
 	// 加密密码
 	hashedPassword, err := utils.BcryptHash(password)
 	if err != nil {
+		log.Printf("注册失败: 密码加密错误 - %v", err)
 		return nil, err
 	}
 
 	// 创建用户
+	var emailPtr *string
+	if email != "" {
+		emailPtr = &email
+	}
 	user := &model.User{
 		Username: username,
 		Password: hashedPassword,
-		Email:    email,
+		Email:    emailPtr,
 		Nickname: nickname,
 	}
 
 	if err := model.DB.Create(user).Error; err != nil {
+		log.Printf("注册失败: 数据库创建用户错误 - %v", err)
 		return nil, err
 	}
 
@@ -83,8 +92,11 @@ func (s *UserService) UpdateUser(id uint, nickname, email string) error {
 	if nickname != "" {
 		updates["nickname"] = nickname
 	}
+	// 如果 email 为空字符串，设置为 NULL；否则设置为提供的值
 	if email != "" {
 		updates["email"] = email
+	} else {
+		updates["email"] = nil
 	}
 	return model.DB.Model(&model.User{}).Where("id = ?", id).Updates(updates).Error
 }

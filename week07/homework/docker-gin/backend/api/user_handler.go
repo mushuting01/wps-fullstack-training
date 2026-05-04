@@ -46,10 +46,14 @@ func (h *UserHandler) Register(c *gin.Context) {
 		return
 	}
 
+	emailStr := ""
+	if user.Email != nil {
+		emailStr = *user.Email
+	}
 	utils.SuccessWithMessage(c, "注册成功", gin.H{
 		"id":       user.ID,
 		"username": user.Username,
-		"email":    user.Email,
+		"email":    emailStr,
 		"nickname": user.Nickname,
 	})
 }
@@ -75,12 +79,16 @@ func (h *UserHandler) Login(c *gin.Context) {
 		return
 	}
 
+	emailStr := ""
+	if user.Email != nil {
+		emailStr = *user.Email
+	}
 	utils.SuccessWithMessage(c, "登录成功", gin.H{
 		"token": token,
 		"user": gin.H{
 			"id":       user.ID,
 			"username": user.Username,
-			"email":    user.Email,
+			"email":    emailStr,
 			"nickname": user.Nickname,
 		},
 	})
@@ -96,10 +104,14 @@ func (h *UserHandler) GetUserInfo(c *gin.Context) {
 		return
 	}
 
+	emailStr := ""
+	if user.Email != nil {
+		emailStr = *user.Email
+	}
 	utils.Success(c, gin.H{
 		"id":       user.ID,
 		"username": user.Username,
-		"email":    user.Email,
+		"email":    emailStr,
 		"nickname": user.Nickname,
 		"created_at": user.CreatedAt,
 	})
